@@ -83,7 +83,10 @@ const FRAMEWORK_REPO = 'playwright-ts-framework';     // e.g. 'playwright-ts-fra
     card.classList.remove('is-swap'); void card.offsetWidth; card.classList.add('is-swap');
   };
   let activeKey = 'report';
+  const flapGroups = $$('.sc__flaps');
+  const hotFlaps = key => flapGroups.forEach(fg => fg.classList.toggle('is-hot', fg.dataset.for === key));
   const setHot = key => {
+    hotFlaps(key);
     iso && iso.classList.toggle('has-hot', !!key);
     layers.forEach(g => g.classList.toggle('is-hot', g.dataset.layer === key));
     keys.forEach(k => k.classList.toggle('is-hot', k.dataset.layer === (key || activeKey)));
@@ -91,6 +94,8 @@ const FRAMEWORK_REPO = 'playwright-ts-framework';     // e.g. 'playwright-ts-fra
   layers.forEach(g => {
     g.addEventListener('pointerenter', () => setHot(g.dataset.layer));
     g.addEventListener('pointerleave', () => setHot(null));
+    g.addEventListener('focus', () => hotFlaps(g.dataset.layer));
+    g.addEventListener('blur', () => hotFlaps(null));
     const pick = () => { activeKey = g.dataset.layer; renderCard(activeKey); setHot(null); const t = $('#layers'); t && t.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     g.addEventListener('click', pick);
     g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
@@ -100,7 +105,7 @@ const FRAMEWORK_REPO = 'playwright-ts-framework';     // e.g. 'playwright-ts-fra
     const pick = () => { activeKey = k.dataset.layer; renderCard(activeKey); setHot(null); };
     k.addEventListener('click', pick);
     k.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
-    k.addEventListener('pointerenter', () => { layers.forEach(g => g.classList.toggle('is-hot', g.dataset.layer === k.dataset.layer)); iso && iso.classList.add('has-hot'); });
+    k.addEventListener('pointerenter', () => { hotFlaps(k.dataset.layer); layers.forEach(g => g.classList.toggle('is-hot', g.dataset.layer === k.dataset.layer)); iso && iso.classList.add('has-hot'); });
     k.addEventListener('pointerleave', () => setHot(null));
   });
   setHot(null);

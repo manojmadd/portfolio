@@ -4,7 +4,8 @@
 .sc__title{font-family:var(--sans);font-size:20px;font-weight:450;letter-spacing:-.01em}
 .sc__mono{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase}
 .sc__block{cursor:pointer;outline:none;user-select:none}
-.sc__lift{transition:transform .45s var(--ease)}
+.sc__lift,.sc__flaps{transition:transform .45s var(--ease)}
+.sc__flaps.is-hot{transform:translateY(-9px)}
 @media (hover:hover){.sc__block:hover .sc__lift{transform:translateY(-9px)}}
 .sc__block:focus-visible .sc__lift,.sc__block.is-hot .sc__lift{transform:translateY(-9px)}
 .sc__flow{animation:sc-belt 1.1s linear infinite}
@@ -20,10 +21,10 @@
 @keyframes sc-kv{0%{opacity:.22}3%,52%{opacity:1}56%,100%{opacity:.22}}
 .sc__decode{opacity:.22;animation:sc-decode 3.2s linear infinite;animation-delay:calc(var(--c) * .4s)}
 @keyframes sc-decode{0%{opacity:.22}4%,70%{opacity:1}76%,100%{opacity:.22}}
-.hero__frame.is-in .sc__block{animation:sc-rise .9s var(--ease) both}
+.hero__frame.is-in .sc__block,.hero__frame.is-in .sc__flaps{animation:sc-rise .9s var(--ease) both}
 @keyframes sc-rise{from{transform:translateY(-40px)}to{transform:none}}
 .hero__frame.is-in [data-layer=tests]{animation-delay:.05s}.hero__frame.is-in [data-layer=data]{animation-delay:.15s}.hero__frame.is-in [data-layer=pom]{animation-delay:.25s}.hero__frame.is-in [data-layer=runner]{animation-delay:.35s}.hero__frame.is-in [data-layer=report]{animation-delay:.45s}.hero__frame.is-in [data-layer=ci]{animation-delay:.55s}
-@media (prefers-reduced-motion:reduce){.sc__flow,.sc__pulse,.sc__press,.sc__roof,.sc__kv,.sc__decode,.hero__frame.is-in .sc__block{animation:none}.sc__roof,.sc__kv,.sc__decode{opacity:1}}
+@media (prefers-reduced-motion:reduce){.sc__flow,.sc__pulse,.sc__press,.sc__roof,.sc__kv,.sc__decode,.hero__frame.is-in .sc__block,.hero__frame.is-in .sc__flaps{animation:none}.sc__roof,.sc__kv,.sc__decode{opacity:1}}
 @media (max-width:860px){
   .sc{--w:min(100cqw * 1400 / 1037, 100cqh * 1400 / 585);right:auto;left:calc(50cqw - var(--w) * 873.5 / 1400);top:calc(50cqh - var(--w) * 306.5 / 1400)}
 }
