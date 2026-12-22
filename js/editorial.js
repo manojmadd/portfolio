@@ -148,7 +148,7 @@ const FRAMEWORK_REPO = 'playwright-ts-framework';     // e.g. 'playwright-ts-fra
     return { el: s, owner };
   });
   let navRaf = 0;
-  const spy = () => {
+  const spy = (syncHash) => {
     navRaf = 0;
     const navH = ($('.nav') || { offsetHeight: 0 }).offsetHeight;
     const y = window.scrollY + navH + window.innerHeight * 0.3;
@@ -157,8 +157,14 @@ const FRAMEWORK_REPO = 'playwright-ts-framework';     // e.g. 'playwright-ts-fra
     spySecs.forEach(s => { if (s.el.getBoundingClientRect().top + window.scrollY <= y) current = s.owner; });
     if (atBottom) current = navIds[navIds.length - 1];
     navLinks.forEach(a => a.classList.toggle('is-active', a.getAttribute('href') === '#' + current));
+    // keep the URL hash in step with the section on screen (no history entries, no scroll jump)
+    const hashId = location.hash.slice(1);
+    const hashOwner = hashId ? (spySecs.find(s => s.el.id === hashId) || {}).owner || null : null;
+    if (syncHash && hashOwner !== current && history.replaceState) {
+      history.replaceState(null, '', current ? '#' + current : location.pathname + location.search);
+    }
   };
-  const queueSpy = () => { if (!navRaf) navRaf = requestAnimationFrame(spy); };
+  const queueSpy = () => { if (!navRaf) navRaf = requestAnimationFrame(() => spy(true)); };
   window.addEventListener('scroll', queueSpy, { passive: true });
   window.addEventListener('resize', queueSpy);
   navLinks.forEach(a => a.addEventListener('click', () => a.blur()));
