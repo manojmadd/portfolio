@@ -120,6 +120,76 @@ const FRAMEWORK_REPO = 'playwright-ts-framework';     // e.g. 'playwright-ts-fra
     try { localStorage.setItem('theme', next); } catch (e) {}
   }));
 
+  /* ---------- Door curtains: small verlet cloth, kicked when a cube passes ---------- */
+  (() => {
+    const flaps = $$('.sc__flap');
+    if (!flaps.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const M = 6, G = 0.16, DAMP = 0.962, K = 0.006, CYCLE = 1100;
+    const sims = flaps.map(el => {
+      const [x1, y1, x2, y2] = el.dataset.rail.split(' ').map(Number);
+      const [ox, oy] = el.dataset.out.split(' ').map(Number);
+      const L = +el.dataset.len, dir = +el.dataset.dir, ph = +el.dataset.ph;
+      const strips = [...el.querySelectorAll('.sc__strip')], N = strips.length;
+      const rl = Math.hypot(x2 - x1, y2 - y1), rx = (x2 - x1) / rl, ry = (y2 - y1) / rl, sw = rl / N - 1.2, seg = L / (M - 1);
+      const st = strips.map((node, i) => {
+        const t = (i + .5) / N, px = x1 + (x2 - x1) * t, py = y1 + (y2 - y1) * t, p = [];
+        for (let k = 0; k < M; k++) p.push({ x: px, y: py + k * seg, ox: px, oy: py + k * seg, rx: px, ry: py + k * seg });
+        return { node, p, jit: .8 + Math.random() * .4, lag: Math.random() * 70, kick: 0 };
+      });
+      return { ox: ox * dir, oy: oy * dir, ph, seg, hx: rx * sw / 2, hy: ry * sw / 2, st };
+    });
+    let beltAnim = null, prevPhase = null, running = true, visible = true, raf = 0, lastT = 0, acc = 0;
+    const DT = 1000 / 60;
+    const phase = () => {
+      if (!beltAnim || beltAnim.playState === 'idle') beltAnim = document.getAnimations().find(x => x.animationName === 'sc-belt') || null;
+      const t = beltAnim && beltAnim.currentTime != null ? beltAnim.currentTime : performance.now();
+      return (t % CYCLE) / CYCLE;
+    };
+    const crossed = (a, b, p) => ((b - p + 1) % 1) < ((a - p + 1) % 1);
+    const frame = (now) => {
+      raf = 0;
+      if (!running || !visible) return;
+      // fixed 60 Hz physics steps regardless of the display refresh rate; skip if the tab was asleep
+      acc += lastT ? Math.min(now - lastT, 100) : DT; lastT = now;
+      const steps = Math.floor(acc / DT); acc -= steps * DT;
+      if (steps < 1) { raf = requestAnimationFrame(frame); return; }
+      const ph = phase();
+      sims.forEach(s => {
+        if (prevPhase != null && crossed(prevPhase, ph, s.ph)) s.st.forEach(k => { k.kick = now + k.lag; });
+        s.st.forEach(k => {
+          for (let sIdx = 0; sIdx < steps; sIdx++) {
+          if (k.kick && now >= k.kick) {
+            k.kick = 0;
+            const imp = 2.6 * k.jit;
+            for (let i = 1; i < M; i++) { const w = i / (M - 1); k.p[i].ox -= s.ox * imp * w; k.p[i].oy -= (s.oy * imp - 1.4) * w; }
+          }
+          // verlet
+          for (let i = 1; i < M; i++) {
+            const q = k.p[i], vx = (q.x - q.ox) * DAMP, vy = (q.y - q.oy) * DAMP;
+            q.ox = q.x; q.oy = q.y;
+            q.x += vx + (q.rx - q.x) * K; q.y += vy + G + (q.ry - q.y) * K;
+          }
+          // keep the strip the same length (pinned at the rail)
+          for (let it = 0; it < 3; it++) for (let i = 1; i < M; i++) {
+            const a = k.p[i - 1], b = k.p[i], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, e = (d - s.seg) / d;
+            if (i === 1) { b.x -= dx * e; b.y -= dy * e; } else { a.x += dx * e * .5; a.y += dy * e * .5; b.x -= dx * e * .5; b.y -= dy * e * .5; }
+          }
+          }
+          let left = '', right = '';
+          for (let i = 0; i < M; i++) { const q = k.p[i]; left += (i ? ' L' : 'M') + (q.x - s.hx).toFixed(1) + ',' + (q.y - s.hy).toFixed(1); right = ' L' + (q.x + s.hx).toFixed(1) + ',' + (q.y + s.hy).toFixed(1) + right; }
+          k.node.setAttribute('d', left + right + ' Z');
+        });
+      });
+      prevPhase = ph;
+      raf = requestAnimationFrame(frame);
+    };
+    const start = () => { if (!raf && running && visible) raf = requestAnimationFrame(frame); };
+    document.addEventListener('visibilitychange', () => { running = !document.hidden; prevPhase = null; lastT = 0; start(); });
+    const frameEl = $('#iso');
+    if (frameEl && 'IntersectionObserver' in window) new IntersectionObserver(en => { visible = en[0].isIntersecting; prevPhase = null; start(); }).observe(frameEl);
+    start();
+  })();
+
   /* ---------- Counters + reveals ---------- */
   const fmt = n => n.toLocaleString('en-US');
   const count = el => {
