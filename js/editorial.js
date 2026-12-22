@@ -138,12 +138,29 @@ const FRAMEWORK_REPO = 'playwright-ts-framework';     // e.g. 'playwright-ts-fra
   }), { rootMargin: '0px 0px -8% 0px', threshold: .1 });
   $$('.rv').forEach(el => io.observe(el));
 
-  /* ---------- Active nav link ---------- */
+  /* ---------- Active nav link (follows scroll position) ---------- */
   const navLinks = $$('.nav__links a[href^="#"]');
-  const secs = navLinks.map(a => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
-  const nio = new IntersectionObserver(entries => entries.forEach(en => {
-    const link = navLinks.find(a => a.getAttribute('href') === '#' + en.target.id);
-    if (link) link.classList.toggle('is-active', en.isIntersecting);
-  }), { rootMargin: '-40% 0px -55% 0px' });
-  secs.forEach(s => nio.observe(s));
+  const navIds = navLinks.map(a => a.getAttribute('href').slice(1));
+  // every top-level section maps to the nearest nav link above it (layers -> Frameworks, numbers -> Work, toolbox -> Experience)
+  const spySecs = $$('section[id]').map(s => {
+    let el = s, owner = null;
+    while (el && !owner) { if (navIds.includes(el.id)) owner = el.id; el = el.previousElementSibling; }
+    return { el: s, owner };
+  });
+  let navRaf = 0;
+  const spy = () => {
+    navRaf = 0;
+    const navH = ($('.nav') || { offsetHeight: 0 }).offsetHeight;
+    const y = window.scrollY + navH + window.innerHeight * 0.3;
+    const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+    let current = null;
+    spySecs.forEach(s => { if (s.el.getBoundingClientRect().top + window.scrollY <= y) current = s.owner; });
+    if (atBottom) current = navIds[navIds.length - 1];
+    navLinks.forEach(a => a.classList.toggle('is-active', a.getAttribute('href') === '#' + current));
+  };
+  const queueSpy = () => { if (!navRaf) navRaf = requestAnimationFrame(spy); };
+  window.addEventListener('scroll', queueSpy, { passive: true });
+  window.addEventListener('resize', queueSpy);
+  navLinks.forEach(a => a.addEventListener('click', () => a.blur()));
+  spy();
 })();
