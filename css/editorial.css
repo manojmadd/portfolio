@@ -14,10 +14,10 @@
   --line-2:#C5D1CA;
   --wash:#EFF3F0;
   --white:#fff;
-  --nav-bg:var(--nav-bg);
-  --bg-0:var(--bg-0);
-  --dot:var(--dot);
-  --ink-52:var(--ink-52);
+  --nav-bg:rgba(255,255,255,.88);
+  --bg-0:rgba(255,255,255,0);
+  --dot:#A9B8AE;
+  --ink-52:rgba(10,14,12,.52);
   color-scheme:light;
   --signal:#C6F135;
   --signal-black:#222B05;
@@ -60,6 +60,8 @@ b{font-weight:500}
 .h1{font-weight:400;font-size:clamp(40px,6.4vw,78px);line-height:1;letter-spacing:-.03em}
 .h1 span{display:block}
 .h1__b{color:var(--ink-52)}
+.h1__name{font-size:clamp(44px,6.8vw,84px);letter-spacing:-.035em}
+.h1__tag{font-size:clamp(22px,3vw,40px);line-height:1.12;letter-spacing:-.02em;color:var(--ink-52);margin-top:12px;max-width:1100px}
 .h2{font-weight:400;font-size:clamp(28px,3.4vw,40px);line-height:1.15;letter-spacing:-.01em}
 .h2--two .dim{color:var(--ink-52)}
 .h2--rule span{display:block;border-bottom:1px solid var(--line-2);padding-bottom:8px;margin-bottom:8px;width:max-content;max-width:100%}
