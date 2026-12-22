@@ -129,7 +129,8 @@ const FRAMEWORK_REPO = 'playwright-ts-framework';     // e.g. 'playwright-ts-fra
   (() => {
     const flaps = $$('.sc__flap');
     if (!flaps.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const M = 6, G = 0.16, DAMP = 0.962, K = 0.006, CYCLE = 1100;
+    const M = 6, G = 0.16, DAMP = 0.962, K = 0.006;
+    let CYCLE = 2000;
     const sims = flaps.map(el => {
       const [x1, y1, x2, y2] = el.dataset.rail.split(' ').map(Number);
       const [ox, oy] = el.dataset.out.split(' ').map(Number);
@@ -146,7 +147,7 @@ const FRAMEWORK_REPO = 'playwright-ts-framework';     // e.g. 'playwright-ts-fra
     let beltAnim = null, prevPhase = null, running = true, visible = true, raf = 0, lastT = 0, acc = 0;
     const DT = 1000 / 60;
     const phase = () => {
-      if (!beltAnim || beltAnim.playState === 'idle') beltAnim = document.getAnimations().find(x => x.animationName === 'sc-belt') || null;
+      if (!beltAnim || beltAnim.playState === 'idle') { beltAnim = document.getAnimations().find(x => x.animationName === 'sc-belt') || null; if (beltAnim && beltAnim.effect) { const d = beltAnim.effect.getComputedTiming().duration; if (typeof d === 'number' && d > 0) CYCLE = d; } }
       const t = beltAnim && beltAnim.currentTime != null ? beltAnim.currentTime : performance.now();
       return (t % CYCLE) / CYCLE;
     };
@@ -165,14 +166,14 @@ const FRAMEWORK_REPO = 'playwright-ts-framework';     // e.g. 'playwright-ts-fra
           for (let sIdx = 0; sIdx < steps; sIdx++) {
           if (k.kick && now >= k.kick) {
             k.kick = 0;
-            const imp = 2.6 * k.jit;
+            const imp = 3.4 * k.jit;
             for (let i = 1; i < M; i++) { const w = i / (M - 1); k.p[i].ox -= s.ox * imp * w; k.p[i].oy -= (s.oy * imp - 1.4) * w; }
           }
           // verlet
           for (let i = 1; i < M; i++) {
             const q = k.p[i], vx = (q.x - q.ox) * DAMP, vy = (q.y - q.oy) * DAMP;
             q.ox = q.x; q.oy = q.y;
-            q.x += vx + (q.rx - q.x) * K; q.y += vy + G + (q.ry - q.y) * K;
+            q.x += vx + (q.rx - q.x) * K + Math.sin(now / 430 + k.lag) * 0.012 * i; q.y += vy + G + (q.ry - q.y) * K;
           }
           // keep the strip the same length (pinned at the rail)
           for (let it = 0; it < 3; it++) for (let i = 1; i < M; i++) {

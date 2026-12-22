@@ -8,7 +8,7 @@
 .sc__flaps.is-hot{transform:translateY(-9px)}
 @media (hover:hover){.sc__block:hover .sc__lift{transform:translateY(-9px)}}
 .sc__block:focus-visible .sc__lift,.sc__block.is-hot .sc__lift{transform:translateY(-9px)}
-.sc__flow{animation:sc-belt 1.1s linear infinite}
+.sc__flow{animation:sc-belt 2s linear infinite}
 .sc__flaps{pointer-events:none}
 @keyframes sc-belt{to{transform:translate(var(--dx),var(--dy))}}
 .sc__pulse{opacity:0;animation:sc-pulse 8s linear infinite;animation-delay:var(--t)}
