@@ -106,6 +106,20 @@ const FRAMEWORK_REPO = 'playwright-ts-framework';     // e.g. 'playwright-ts-fra
   setHot(null);
   if (iso) requestAnimationFrame(() => iso.classList.add('is-in'));
 
+  /* ---------- Theme toggle (light default, remembered) ---------- */
+  const root = document.documentElement;
+  const themeBtns = $$('[data-theme-toggle]');
+  const applyTheme = t => {
+    if (t === 'dark') root.setAttribute('data-theme', 'dark'); else root.removeAttribute('data-theme');
+    themeBtns.forEach(b => { b.setAttribute('aria-pressed', String(t === 'dark')); b.setAttribute('aria-label', t === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'); });
+  };
+  applyTheme(root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
+  themeBtns.forEach(b => b.addEventListener('click', () => {
+    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    try { localStorage.setItem('theme', next); } catch (e) {}
+  }));
+
   /* ---------- Counters + reveals ---------- */
   const fmt = n => n.toLocaleString('en-US');
   const count = el => {

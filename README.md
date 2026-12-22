@@ -18,7 +18,8 @@ or use the "portfolio" preview in Claude (port 5173).
 - `index.html` – the editorial site: hero (full-width two-tone headline, intro + buttons and a "Latest result" card laid over an isometric floor-grid flow scene),
   statement, frameworks feed, six-layer anatomy (legend + lime card), cases, numbers, experience, toolbox, contact
 - `css/editorial.css`, `js/editorial.js` – its styles and behaviour (menu, result card, layer card, reveals, counters)
-- `css/scene.css` – the hero scene: block lift on hover, belt flow, pulses, roof / worker / decode blinks
+- `css/scene.css` – the hero scene: block lift on hover, belt flow, pulses, roof / worker / decode blinks, light/dark floor colours
+- Theme: light by default; the sun/moon button (nav, or the Theme row in the mobile menu) switches to dark and remembers it in localStorage (`data-theme="dark"` on `<html>`)
 - `assets/Manoj_Maddheshiya_Resume.pdf` – current resume (the Resume buttons download this)
 - `assets/img/` – image slots (unused by the editorial build so far)
 
