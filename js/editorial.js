@@ -220,10 +220,11 @@ const FRAMEWORK_REPO = 'playwright-ts-framework';     // e.g. 'playwright-ts-fra
       if (form._honey && form._honey.value) return;
       form.classList.add('is-sending'); say('Sending…');
       try {
+        const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 15000);
         const res = await fetch(form.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), {
           method: 'POST', headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
-          body: JSON.stringify(Object.fromEntries(new FormData(form)))
-        });
+          body: JSON.stringify(Object.fromEntries(new FormData(form))), signal: ctl.signal
+        }).finally(() => clearTimeout(timer));
         const data = await res.json().catch(() => ({}));
         if (!res.ok || String(data.success) === 'false') throw new Error(data.message || ('HTTP ' + res.status));
         form.reset(); say('Sent. I will get back to you within a day.', 'is-ok');
