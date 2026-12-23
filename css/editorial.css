@@ -331,3 +331,5 @@ html[data-theme=dark] .theme-btn__moon{display:block}
 .nf .h1{margin-bottom:18px}
 .nf p{max-width:52ch;margin:0 0 24px}
 
+.contact__mail{color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--signal);overflow-wrap:anywhere}
+.contact__mail:hover{text-decoration-color:var(--ink)}
