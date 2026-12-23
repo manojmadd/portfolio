@@ -142,12 +142,13 @@ const FRAMEWORK_REPO = 'playwright-ts-framework';     // e.g. 'playwright-ts-fra
       const [lo, hi, dir, step] = d.belt.split(' ').map(Number);
       const [cubeHalf, cubeBottom, cubeTop] = d.cube.split(' ').map(Number);
       const strips = [...el.querySelectorAll('.sc__strip')], N = strips.length, seg = L / (M - 1);
+      const under = document.querySelector('.sc__flap-u[data-door="' + el.getAttribute('clip-path').slice(5, -1) + '"]');
       const gap = 1.2, sw = (DW - gap * (N - 1)) / N, hw = sw / 2;
       const rail = face === 'l' ? [0.866, 0.5] : [0.866, -0.5];
       const st = strips.map((node, i) => {
         const s = ((i + .5) / N - .5) * DW, p = [];
         for (let k = 0; k < M; k++) p.push({ o: 0, z: railZ - k * seg, po: 0, pz: railZ - k * seg });
-        return { node, s, p, phase: Math.random() * 6.28, hits: Math.abs(s) < cubeHalf + hw };
+        return { node, s, p, phase: Math.random() * 6.28, hits: Math.abs(s) < cubeHalf + hw, under: false };
       });
       // door-space -> scene px
       const proj = (s, o, z) => {
@@ -161,7 +162,7 @@ const FRAMEWORK_REPO = 'playwright-ts-framework';     // e.g. 'playwright-ts-fra
         return out;
       };
       const vCube = () => dir * step * T / CYCLE * DT; // px per physics step, + = outward
-      return { st, seg, hw, rail, proj, cubesAt, vCube, cubeHalf, cubeBottom, cubeTop };
+      return { st, seg, hw, rail, proj, cubesAt, vCube, cubeHalf, cubeBottom, cubeTop, top: el, under };
     });
     let beltAnim = null, running = true, visible = true, raf = 0, lastT = 0, acc = 0;
     const phase = () => {
@@ -216,6 +217,12 @@ const FRAMEWORK_REPO = 'playwright-ts-framework';     // e.g. 'playwright-ts-fra
           right = ' L' + (x + hx).toFixed(1) + ',' + (y + hy).toFixed(1) + right;
         }
         k.node.setAttribute('d', left + right + ' Z');
+        // depth: a cube that sits just in front of the whole strip hides it, so the strip goes behind the belt's cubes
+        if (s.under) {
+          let maxO = -1e9; for (let i = 0; i < M; i++) if (p[i].o > maxO) maxO = p[i].o;
+          const behind = cubes.some(oc => { const gap = oc - s.cubeHalf - maxO; return gap > 0 && gap < 40; });
+          if (behind !== k.under) { k.under = behind; (behind ? s.under : s.top).appendChild(k.node); }
+        }
       });
     };
     const frame = now => {
