@@ -226,10 +226,13 @@ const FRAMEWORK_REPO = 'playwright-ts-framework';     // e.g. 'playwright-ts-fra
           body: JSON.stringify(Object.fromEntries(new FormData(form))), signal: ctl.signal
         }).finally(() => clearTimeout(timer));
         const data = await res.json().catch(() => ({}));
-        if (!res.ok || String(data.success) === 'false') throw new Error(data.message || ('HTTP ' + res.status));
+        if (!res.ok || String(data.success) === 'false') { const e = new Error(data.message || ('HTTP ' + res.status)); e.fromService = true; throw e; }
         form.reset(); say('Sent. I will get back to you within a day.', 'is-ok');
       } catch (err) {
-        say('Could not send. Email me instead: manojmaddheshiya83@gmail.com', 'is-err');
+        const why = err.fromService ? err.message
+          : err.name === 'AbortError' ? 'the request timed out (a firewall may be blocking formsubmit.co)'
+          : 'the network blocked the request';
+        say('Could not send: ' + why + '. Email me instead: manojmaddheshiya83@gmail.com', 'is-err');
       } finally { form.classList.remove('is-sending'); }
     });
   })();
