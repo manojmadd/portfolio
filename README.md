@@ -12,7 +12,7 @@ Scripts need `http://`, not `file://`:
 
     npx serve .
 
-or use the "portfolio" preview in Claude (port 5173).
+or any static file server on port 5173.
 
 ## Files
 - `index.html` – the editorial site: hero (full-width two-tone headline, intro + buttons and a "Latest result" card laid over an isometric floor-grid flow scene),
