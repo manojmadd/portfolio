@@ -209,6 +209,30 @@ const FRAMEWORK_REPO = 'playwright-ts-framework';     // e.g. 'playwright-ts-fra
     sync();
   })();
 
+  /* ---------- Contact form: posts to FormSubmit without leaving the page ---------- */
+  (() => {
+    const form = $('#cform'); if (!form) return;
+    const status = $('.cform__status', form);
+    const say = (msg, cls) => { status.textContent = msg; status.className = 'cform__status mono' + (cls ? ' ' + cls : ''); };
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (!form.reportValidity()) return;
+      if (form._honey && form._honey.value) return;
+      form.classList.add('is-sending'); say('Sending…');
+      try {
+        const res = await fetch(form.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), {
+          method: 'POST', headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
+          body: JSON.stringify(Object.fromEntries(new FormData(form)))
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || String(data.success) === 'false') throw new Error(data.message || ('HTTP ' + res.status));
+        form.reset(); say('Sent. I will get back to you within a day.', 'is-ok');
+      } catch (err) {
+        say('Could not send. Email me instead: manojmaddheshiya83@gmail.com', 'is-err');
+      } finally { form.classList.remove('is-sending'); }
+    });
+  })();
+
   /* ---------- Counters + reveals ---------- */
   const fmt = n => n.toLocaleString('en-US');
   const count = el => {
