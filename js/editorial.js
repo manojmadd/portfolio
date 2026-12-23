@@ -125,122 +125,88 @@ const FRAMEWORK_REPO = 'playwright-ts-framework';     // e.g. 'playwright-ts-fra
     try { localStorage.setItem('theme', next); } catch (e) {}
   }));
 
-  /* ---------- Door curtains: 3D strip-curtain simulation with cube contact ----------
-     Each strip is a chain of points in door space (s along the face, o out of the face, z up).
-     Gravity, air damping, length constraints and a little bending stiffness (PVC strips),
-     and real contact with the belt cubes: a cube's body pushes strips aside, they ride over its
-     top with friction and fall off its back. Points are projected with the same isometric
-     mapping the scene uses, then drawn as thin quads. */
+  /* ---------- Door curtains: strip-curtain cloth, simulated in each door's face plane ----------
+     Grid of points per door (cols x rows) in face coordinates: x along the face, z up, y = depth out of
+     the face. Verlet integration with gravity, length constraints (6 passes), a floor and the door's side
+     walls; the belt's cubes are solid boxes that push the strips aside and lift them over the top. Points
+     project back to the face with the isometric depth shift (x + flip*y, down by y). */
   (() => {
-    const flaps = $$('.sc__flap');
-    if (!flaps.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const A = 42, B = 24.25, T = 48.5, OX = 455, OY = 394;
-    const M = 7, G = 0.09, DAMP = 0.975, BEND = 0.12, FRICTION = 0.55, DT = 1000 / 60;
-    let CYCLE = 2600;
-    const sims = flaps.map(el => {
-      const d = el.dataset, face = d.face, at = +d.at, edge = +d.edge, DW = +d.w, L = +d.len, railZ = +d.railz;
-      const [lo, hi, dir, step] = d.belt.split(' ').map(Number);
-      const [cubeHalf, cubeBottom, cubeTop] = d.cube.split(' ').map(Number);
-      const strips = [...el.querySelectorAll('.sc__strip')], N = strips.length, seg = L / (M - 1);
-      const under = document.querySelector('.sc__flap-u[data-door="' + el.getAttribute('clip-path').slice(5, -1) + '"]');
-      const gap = 1.2, sw = (DW - gap * (N - 1)) / N, hw = sw / 2;
-      const rail = face === 'l' ? [0.866, 0.5] : [0.866, -0.5];
-      const st = strips.map((node, i) => {
-        const s = ((i + .5) / N - .5) * DW, p = [];
-        for (let k = 0; k < M; k++) p.push({ o: 0, z: railZ - k * seg, po: 0, pz: railZ - k * seg });
-        return { node, s, p, phase: Math.random() * 6.28, hits: Math.abs(s) < cubeHalf + hw, under: false };
-      });
-      // door-space -> scene px
-      const proj = (s, o, z) => {
-        const u = face === 'l' ? at + s / T : edge + o / T, v = face === 'l' ? edge + o / T : at - s / T;
-        return [OX + (u - v) * A, OY + (u + v) * B - z];
-      };
-      // cube centres near the door (o in px, 0 = face plane, + = outside), for belt phase ph in [0,1)
-      const cubesAt = ph => {
-        const out = [];
-        for (let k = -3; k < 8; k++) { const o = (dir > 0 ? (k - .5 + ph) * step : (hi - lo) - (k - .5 + ph) * step) * T; if (o > -60 && o < 90) out.push(o); }
-        return out;
-      };
-      const vCube = () => dir * step * T / CYCLE * DT; // px per physics step, + = outward
-      return { st, seg, hw, rail, proj, cubesAt, vCube, cubeHalf, cubeBottom, cubeTop, top: el, under };
-    });
-    let beltAnim = null, running = true, visible = true, raf = 0, lastT = 0, acc = 0;
-    const phase = () => {
-      if (!beltAnim || beltAnim.playState === 'idle') {
-        beltAnim = document.getAnimations().find(x => x.animationName === 'sc-belt') || null;
-        if (beltAnim && beltAnim.effect) { const dur = beltAnim.effect.getComputedTiming().duration; if (typeof dur === 'number' && dur > 0) CYCLE = dur; }
+    const cloths = $$('[data-cloth]');
+    if (!cloths.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const DT = 1 / 120, DAMP = 0.985, GRAV = 3400, ITER = 6;
+    const sims = cloths.map(el => {
+      let spec; try { spec = JSON.parse(el.dataset.cloth); } catch (e) { return null; }
+      const { cols, rows } = spec, paths = [...el.querySelectorAll('path')];
+      if (paths.length !== cols - 1) return null;
+      const ox = spec.w / (cols - 1), oz = spec.drop / (rows - 1);
+      const pos = new Float32Array(cols * rows * 3), links = [];
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+        const i = r * cols + c;
+        pos[3 * i] = spec.x + c * ox; pos[3 * i + 1] = 0; pos[3 * i + 2] = spec.top - r * oz;
+        if (r > 0) links.push([i - cols, i, oz]);
+        if (r > 0 && c > 0) links.push([i - 1, i, ox]);
       }
-      const t = beltAnim && beltAnim.currentTime != null ? beltAnim.currentTime : performance.now();
-      return (t % CYCLE) / CYCLE;
-    };
-    const stepSim = (s, ph, now) => {
-      const cubes = s.cubesAt(ph), vc = s.vCube();
-      s.st.forEach(k => {
-        const p = k.p;
-        // integrate
-        for (let i = 1; i < M; i++) {
-          const q = p[i], vo = (q.o - q.po) * DAMP, vz = (q.z - q.pz) * DAMP;
-          q.po = q.o; q.pz = q.z;
-          q.o += vo + Math.sin(now / 900 + k.phase + i * .4) * 0.004 * i;   // faint air movement
-          q.z += vz - G;
-        }
-        for (let it = 0; it < 4; it++) {
-          // bending stiffness: each point wants to continue the previous segment's direction
-          for (let i = 2; i < M; i++) {
-            const a0 = p[i - 2], a1 = p[i - 1], q = p[i];
-            const dx = a1.o - a0.o, dz = a1.z - a0.z, len = Math.hypot(dx, dz) || 1;
-            const tx = a1.o + dx / len * s.seg, tz = a1.z + dz / len * s.seg;
-            q.o += (tx - q.o) * BEND; q.z += (tz - q.z) * BEND;
-          }
-          // keep segment lengths (top point pinned to the rail)
-          for (let i = 1; i < M; i++) {
-            const a0 = p[i - 1], q = p[i], dx = q.o - a0.o, dz = q.z - a0.z, len = Math.hypot(dx, dz) || 1, e = (len - s.seg) / len;
-            if (i === 1) { q.o -= dx * e; q.z -= dz * e; } else { a0.o += dx * e * .5; a0.z += dz * e * .5; q.o -= dx * e * .5; q.z -= dz * e * .5; }
-          }
-          // contact with the cubes passing through this door
-          if (k.hits) for (let i = 1; i < M; i++) {
-            const q = p[i];
-            for (const oc of cubes) {
-              const dl = q.o - (oc - s.cubeHalf), dr = (oc + s.cubeHalf) - q.o, dt = s.cubeTop - q.z;
-              if (dl <= 0 || dr <= 0 || dt <= 0 || q.z < s.cubeBottom - 6) continue;
-              if (dt <= dl && dt <= dr) { q.z = s.cubeTop; q.o += vc * FRICTION; q.po = q.o - vc * FRICTION; } // resting on the top: dragged along
-              else if (dl < dr) { q.o = oc - s.cubeHalf; q.po = q.o - vc; }                                    // pushed by the back face
-              else { q.o = oc + s.cubeHalf; q.po = q.o - vc; }                                                 // pushed by the front face
-            }
-          }
-        }
-        // draw
-        let left = '', right = '';
-        for (let i = 0; i < M; i++) {
-          const [x, y] = s.proj(k.s, p[i].o, p[i].z), hx = s.rail[0] * s.hw, hy = s.rail[1] * s.hw;
-          left += (i ? ' L' : 'M') + (x - hx).toFixed(1) + ',' + (y - hy).toFixed(1);
-          right = ' L' + (x + hx).toFixed(1) + ',' + (y + hy).toFixed(1) + right;
-        }
-        k.node.setAttribute('d', left + right + ' Z');
-        // depth: a cube that sits just in front of the whole strip hides it, so the strip goes behind the belt's cubes
-        if (s.under) {
-          let maxO = -1e9; for (let i = 0; i < M; i++) if (p[i].o > maxO) maxO = p[i].o;
-          const behind = cubes.some(oc => { const gap = oc - s.cubeHalf - maxO; return gap > 0 && gap < 40; });
-          if (behind !== k.under) { k.under = behind; (behind ? s.under : s.top).appendChild(k.node); }
-        }
-      });
-    };
-    const frame = now => {
-      raf = 0;
-      if (!running || !visible) return;
-      acc += lastT ? Math.min(now - lastT, 100) : DT; lastT = now;
-      const steps = Math.floor(acc / DT); acc -= steps * DT;
-      if (steps >= 1) {
-        const ph = phase();
-        for (let n = 0; n < steps; n++) sims.forEach(s => stepSim(s, (ph + (n - steps + 1) * DT / CYCLE + 1) % 1, now));
+      const flow = document.querySelector('.sc__flow[data-belt="' + spec.belt + '"]');
+      return { spec, paths, flow, pos, prev: pos.slice(), links, clock: NaN };
+    }).filter(Boolean);
+    if (!sims.length) return;
+    const readClock = s => { const a = s.flow && s.flow.getAnimations()[0]; if (!a || a.playState !== 'running') return null; const dur = Number(a.effect && a.effect.getComputedTiming().duration), now = Number(a.currentTime); return dur > 100 && !Number.isNaN(now) ? { now, dur } : null; };
+    const step = (s, t, dur) => {
+      const { spec, pos, prev, links } = s, { cols, cube } = spec, n = pos.length / 3;
+      for (let i = cols; i < n; i++) {
+        for (let k = 0; k < 3; k++) { const idx = 3 * i + k, v = pos[idx]; pos[idx] = v + (v - prev[idx]) * DAMP; prev[idx] = v; }
+        pos[3 * i + 2] -= GRAV * DT * DT;
       }
+      const d = cube.inward ? -1 : 1, m = d * cube.gap / dur * DT, g = cube.at - cube.half - .6, gx = cube.at + cube.half + .6, b = cube.tall + .6;
+      for (let it = 0; it < ITER; it++) {
+        for (const [p, q, rest] of links) {
+          const A = 3 * p, B = 3 * q, dx = pos[B] - pos[A], dy = pos[B + 1] - pos[A + 1], dz = pos[B + 2] - pos[A + 2];
+          const len = Math.hypot(dx, dy, dz) || rest, pinned = p < cols, w = (len - rest) / len * (pinned ? 1 : .5);
+          pos[B] -= dx * w; pos[B + 1] -= dy * w; pos[B + 2] -= dz * w;
+          if (!pinned) { pos[A] += dx * w; pos[A + 1] += dy * w; pos[A + 2] += dz * w; }
+        }
+        for (let i = cols; i < n; i++) {
+          const r = 3 * i;
+          if (pos[r] < spec.x) pos[r] = spec.x; else if (pos[r] > spec.x + spec.w) pos[r] = spec.x + spec.w;
+          if (pos[r + 2] < .6) pos[r + 2] = .6;
+          if (pos[r] <= g || pos[r] >= gx || pos[r + 2] >= b) continue;
+          for (let e = -1; e <= 1; e++) {
+            const a = (t - cube.front + e) * cube.gap * d, lo = Math.min(a, a - d * cube.half * 2) - .6, hi = Math.max(a, a - d * cube.half * 2) + .6, y = pos[r + 1];
+            if (y <= lo || y >= hi) continue;
+            const u = b - pos[r + 2], f = y - lo, p = hi - y, xa = pos[r] - g, v = Math.min(u, f, p, xa, gx - pos[r]);
+            if (v === u) { pos[r + 2] = b; prev[r + 1] += (pos[r + 1] - m - prev[r + 1]) * .5; }   // riding the top, dragged along
+            else if (v === f) pos[r + 1] = lo; else if (v === p) pos[r + 1] = hi;                    // pushed by a face
+            else if (v === xa) pos[r] = g; else pos[r] = gx;                                           // slid sideways off the cube
+          }
+        }
+      }
+    };
+    const draw = s => {
+      const { spec, pos, paths } = s, { cols, rows, flip, foot } = spec;
+      const pt = i => { const r = 3 * i; return (pos[r] + flip * pos[r + 1]).toFixed(1) + ' ' + (foot - pos[r + 2] + pos[r + 1]).toFixed(1); };
+      for (let e = 0; e < cols - 1; e++) {
+        const q = [];
+        for (let r = 0; r < rows; r++) q.push(pt(r * cols + e));
+        for (let r = rows - 1; r >= 0; r--) q.push(pt(r * cols + e + 1));
+        paths[e].setAttribute('d', 'M' + q.join('L') + 'Z');
+      }
+    };
+    let raf = 0, visible = true;
+    const frame = () => {
       raf = requestAnimationFrame(frame);
+      for (const s of sims) {
+        const c = readClock(s); if (!c) continue;
+        if (!(c.now - s.clock >= 0 && c.now - s.clock < 100)) s.clock = c.now - 16;
+        const ms = DT * 1000;
+        while (s.clock + ms <= c.now) { s.clock += ms; step(s, (s.clock % c.dur) / c.dur, c.dur / 1000); }
+        draw(s);
+      }
     };
-    const start = () => { if (!raf && running && visible) raf = requestAnimationFrame(frame); };
-    document.addEventListener('visibilitychange', () => { running = !document.hidden; lastT = 0; start(); });
+    const sync = () => { const on = visible && !document.hidden; if (on && !raf) raf = requestAnimationFrame(frame); if (!on && raf) { cancelAnimationFrame(raf); raf = 0; } };
     const frameEl = $('#iso');
-    if (frameEl && 'IntersectionObserver' in window) new IntersectionObserver(en => { visible = en[0].isIntersecting; lastT = 0; start(); }).observe(frameEl);
-    start();
+    if (frameEl && 'IntersectionObserver' in window) new IntersectionObserver(en => { visible = en[0].isIntersecting; sync(); }).observe(frameEl);
+    document.addEventListener('visibilitychange', sync);
+    sync();
   })();
 
   /* ---------- Counters + reveals ---------- */
