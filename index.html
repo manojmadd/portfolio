@@ -32,7 +32,6 @@
 <script>(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light'){document.documentElement.setAttribute('data-theme',t)}}catch(e){}})();</script>
 <link rel="stylesheet" href="css/editorial.css">
   <link rel="stylesheet" href="css/scene.css">
-<script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 
@@ -79,7 +78,7 @@
     </h1>
     <div class="hero__canvas">
       <div class="hero__copy">
-        <p class="hero__p">Manoj Maddheshiya, SDET with 5+ years across web, API and mobile. Playwright and TypeScript, Selenium and Java, Appium, REST Assured, SQL, and CI/CD on Jenkins and Azure DevOps. Frameworks that teams keep running: 80%+ regression coverage, 40% faster regression cycles, 45% fewer production-escaped defects.</p>
+        <p class="hero__p">Manoj Maddheshiya, SDET with 5+ years across web, API and mobile. Playwright and TypeScript, Selenium and Java, Appium, REST Assured, SQL, and CI/CD on Jenkins and Azure DevOps. Frameworks that teams keep running: 200+ test cases in one Selenium suite, 100+ endpoints checked against the database, nightly CI that catches escapes before UAT.</p>
         <div class="hero__cta">
           <a class="btn btn--ink" href="#frameworks">View frameworks <span aria-hidden="true">→</span></a>
           <a class="btn" href="assets/Manoj_Maddheshiya_Resume.pdf" download>Download resume <span aria-hidden="true">→</span></a>
@@ -117,10 +116,10 @@
           </div>
         </div>
         <div class="brief__body" aria-live="polite">
-          <div class="brief__item is-on" data-i="0"><span class="brief__meta"><span class="brief__tag">Playwright</span><span class="mono">2026</span></span><p>45+ end-to-end scripts under POM across 3 browser engines in Azure DevOps; flakiness down 40%.</p></div>
-          <div class="brief__item" data-i="1"><span class="brief__meta"><span class="brief__tag brief__tag--mint">API + SQL</span><span class="mono">2026</span></span><p>35+ REST payloads and SQL queries validated for 100% tax-computation accuracy; 50+ defects triaged in Jira.</p></div>
-          <div class="brief__item" data-i="2"><span class="brief__meta"><span class="brief__tag brief__tag--cobalt">Selenium</span><span class="mono">2021–26</span></span><p>Hybrid Java, TestNG and Cucumber framework for 200+ test cases; nightly Jenkins runs cut escaped defects by 45%.</p></div>
-          <div class="brief__item" data-i="3"><span class="brief__meta"><span class="brief__tag brief__tag--violet">Appium</span><span class="mono">Mobile</span></span><p>80+ Android and iOS scenarios from one codebase on 15+ real devices; 98% stability, validation 45% faster.</p></div>
+          <div class="brief__item is-on" data-i="0"><span class="brief__meta"><span class="brief__tag">Playwright</span><span class="mono">2026</span></span><p>45+ end-to-end scripts under POM across 3 browser engines in Azure DevOps; flaky runs down 40%.</p></div>
+          <div class="brief__item" data-i="1"><span class="brief__meta"><span class="brief__tag brief__tag--mint">API + SQL</span><span class="mono">2026</span></span><p>35+ REST payloads reconciled against the tax rules and the database; 50+ defects logged and triaged in Jira.</p></div>
+          <div class="brief__item" data-i="2"><span class="brief__meta"><span class="brief__tag brief__tag--cobalt">Selenium</span><span class="mono">2021–26</span></span><p>Hybrid Java, TestNG and Cucumber framework for 200+ test cases; nightly Jenkins runs across 3+ environments.</p></div>
+          <div class="brief__item" data-i="3"><span class="brief__meta"><span class="brief__tag brief__tag--violet">Appium</span><span class="mono">Mobile</span></span><p>80+ Android and iOS scenarios from one codebase on 15+ real devices, wired to Jenkins.</p></div>
         </div>
       </aside>
     </div>
@@ -140,7 +139,7 @@
   <div class="wrap">
     <div class="sec__head">
       <h2 class="h2">Frameworks, with code</h2>
-      <span class="mono">4 frameworks · 1 public build · web · API · mobile</span>
+      <span class="mono">4 frameworks · 2 public builds · web · API · mobile</span>
       <a class="more" href="#contact">Ask for a walkthrough <span aria-hidden="true">→</span></a>
     </div>
     <ol class="feed">
@@ -149,7 +148,7 @@
         <div class="feed__main">
           <div class="feed__src mono"><span class="src-dot" style="background:var(--signal)"></span>Playwright · TypeScript · <span class="dim">Azure DevOps</span></div>
           <h3 class="feed__title">Playwright + TypeScript, Page Object Model, three browser engines</h3>
-          <p>Public reference build on GitHub: fixtures and page objects, one-time auth via storageState, zod-validated API client, SQLite reconciliation of API data, and a sharded GitHub Actions pipeline with a merged report. 103 tests across Chromium, Firefox, WebKit, API and DB; Trace Viewer on first retry.</p>
+          <p>Public reference build on GitHub: fixtures and page objects, one-time auth via storageState, zod-validated API client, SQLite reconciliation of API data, and a sharded GitHub Actions pipeline with a merged report. 46 tests, 103 executions per CI run: UI on Chromium, Firefox and WebKit, plus API and DB; Trace Viewer on first retry.</p>
           <div class="chips"><span>Fixtures</span><span>POM</span><span>zod contracts</span><span>SQLite reconciliation</span><span>Sharded CI</span><a class="chip-link" href="#" data-github="repo">GitHub <span aria-hidden="true">↗</span></a><a class="chip-link" href="#" data-github="readme">README <span aria-hidden="true">↗</span></a></div>
         </div>
       </li>
@@ -158,8 +157,8 @@
         <div class="feed__main">
           <div class="feed__src mono"><span class="src-dot" style="background:var(--cobalt)"></span>Selenium · Java · TestNG · <span class="dim">Cucumber BDD · Jenkins</span></div>
           <h3 class="feed__title">Hybrid data-driven Selenium framework for 200+ test cases</h3>
-          <p>POM architecture with 25+ reusable utility libraries and shared validation layers, cutting script duplication by 35%. 50+ Cucumber scenarios aligned to acceptance criteria so non-technical stakeholders could review them. Nightly Jenkins regression across 3 environments.</p>
-          <div class="chips"><span>−40% regression time</span><span>−60% manual effort</span><span>150+ scenarios</span><a class="chip-link" href="#contact">Walkthrough on request <span aria-hidden="true">→</span></a></div>
+          <p>Public demo build on GitHub: Selenium 4, Java 21, TestNG and Cucumber on the Toolshop demo app, mapped to healthcare e-commerce flows, with a GitHub Actions run per push. It mirrors the client-owned Accenture framework: POM, 25+ shared utility libraries, 50+ Cucumber scenarios written against acceptance criteria, nightly Jenkins regression across 3 environments.</p>
+          <div class="chips"><span>150+ scenarios</span><span>25+ utilities</span><span>Nightly · 3 envs</span><a class="chip-link" href="https://github.com/manojmadd/selenium-java-hybrid-framework" target="_blank" rel="noopener">GitHub · demo build <span aria-hidden="true">↗</span></a></div>
         </div>
       </li>
       <li class="feed__row" style="--bar:var(--violet)">
@@ -167,8 +166,8 @@
         <div class="feed__main">
           <div class="feed__src mono"><span class="src-dot" style="background:var(--violet)"></span>Appium · Java · TestNG · <span class="dim">Android · iOS</span></div>
           <h3 class="feed__title">One mobile suite for Android and iOS, 15+ real devices</h3>
-          <p>80+ regression and functional scenarios from a single codebase, connected to Jenkins for continuous release validation. Compatibility across devices, OS versions and screen sizes reached 98% stability and raised coverage to 80%.</p>
-          <div class="chips"><span>80% coverage</span><span>−45% validation time</span><span>98% stability</span><a class="chip-link" href="#contact">Walkthrough on request <span aria-hidden="true">→</span></a></div>
+          <p>80+ regression and functional scenarios from a single codebase, connected to Jenkins for release validation. Compatibility runs across 15+ real devices, OS versions and screen sizes.</p>
+          <div class="chips"><span>15+ devices</span><span>Android + iOS</span><span>Jenkins</span><a class="chip-link" href="#contact">Walkthrough on request <span aria-hidden="true">→</span></a></div>
         </div>
       </li>
       <li class="feed__row" style="--bar:var(--teal)">
@@ -228,11 +227,11 @@
       </div>
       <div>
         <p class="split__p">How each number on the resume happened: the state before, what changed in the framework or the pipeline, and what it measured afterwards.</p>
-        <div class="links"><a href="#numbers">6 numbers <span aria-hidden="true">→</span></a><a href="#experience">2 roles <span aria-hidden="true">→</span></a></div>
+        <div class="links"><a href="#numbers">4 numbers <span aria-hidden="true">→</span></a><a href="#experience">2 roles <span aria-hidden="true">→</span></a></div>
       </div>
     </div>
 
-    <div class="cases">
+    <div class="cases cases--stack">
       <article class="case case--feature">
         <span class="mono case__no">01</span>
         <div class="case__viz" aria-hidden="true">
@@ -247,51 +246,41 @@
           <p><b>Result.</b> Flakiness down 40% across 3 browser engines; 100+ smoke and regression tests gated releases in Azure DevOps. <span class="mono dim">Programming.com · 2026</span></p>
         </div>
       </article>
-      <ol class="case-list">
-        <li>
-          <span class="mono case__no">02</span>
-          <div><h3>Production escapes cut by 45% with nightly regression</h3><p>Suites wired into Jenkins, triggered nightly across 3+ environments, so defects surfaced the next morning instead of in UAT.</p></div>
-          <span class="mono case__tags">Accenture · Jenkins · 2021–26</span>
-        </li>
-        <li>
-          <span class="mono case__no">03</span>
-          <div><h3>Regression time down 40%, manual effort down 60%</h3><p>Hybrid data-driven framework: 150+ critical scenarios automated, 25+ shared utilities, 35% less duplicated script.</p></div>
-          <span class="mono case__tags">Selenium · Java · Cucumber</span>
-        </li>
-        <li>
-          <span class="mono case__no">04</span>
-          <div><h3>Tax computation checked to 100% against API and SQL</h3><p>35+ backend payloads and database queries validated against the rules; 50+ defects logged and triaged with the dev team.</p></div>
-          <span class="mono case__tags">REST · SQL · Jira · 2026</span>
-        </li>
-        <li>
-          <span class="mono case__no">05</span>
-          <div><h3>Mobile coverage to 80% on 15+ real devices</h3><p>Appium suites for Android and iOS from one codebase, Jenkins-connected, 98% cross-platform stability, release validation 45% faster.</p></div>
-          <span class="mono case__tags">Appium · TestNG · Android · iOS</span>
-        </li>
-        <li>
-          <span class="mono case__no">06</span>
-          <div><h3>95%+ of defects found before production</h3><p>250+ test cases, RTM and execution reports in Jira, 300+ regression, exploratory and UAT scenarios across functional, integration and system testing.</p></div>
-          <span class="mono case__tags">Manual · RTM · SQL</span>
-        </li>
-      </ol>
+      <article class="case case--feature">
+        <span class="mono case__no">02</span>
+        <div class="case__viz" aria-hidden="true">
+          <div class="bars"><div class="bar"><span class="mono">Before</span><i style="--w:100%"></i></div><div class="bar"><span class="mono">After</span><i style="--w:55%;background:var(--signal)"></i></div></div>
+          <span class="mono case__cap">Escaped defects · −45%</span>
+        </div>
+        <div class="case__body">
+          <span class="mono case__kind">Case · Selenium + Jenkins</span>
+          <h3>Defects that used to surface in UAT, caught overnight</h3>
+          <p><b>Problem.</b> Regression ran by hand at the end of a sprint, so defects reached UAT, and some reached production, before anyone had run the suite.</p>
+          <p><b>Fix.</b> Wired the Selenium, Java and TestNG suites into Jenkins, triggered nightly across 3+ environments, with 50+ Cucumber scenarios written against the acceptance criteria so the business could read what was covered.</p>
+          <p><b>Result.</b> Production-escaped defects down 45%; 80% of modules under automated regression, 35+ manual hours back per sprint. <span class="mono dim">Accenture · 2021–26</span></p>
+        </div>
+      </article>
+      <article class="case case--feature">
+        <span class="mono case__no">03</span>
+        <div class="case__viz" aria-hidden="true">
+          <div class="pair"><div><b>35+</b><span class="mono">payloads reconciled</span></div><div><b>50+</b><span class="mono">defects logged</span></div><div><b>3</b><span class="mono">sources checked: UI, API, SQL</span></div></div>
+          <span class="mono case__cap">Tax computation · checked past the UI</span>
+        </div>
+        <div class="case__body">
+          <span class="mono case__kind">Case · API + SQL</span>
+          <h3>Tax figures checked against the rules, not the screen</h3>
+          <p><b>Problem.</b> The UI showed a computed tax amount, but nothing verified it against the rules behind it or the data it came from.</p>
+          <p><b>Fix.</b> Pulled the REST payloads behind each screen, worked out the expected figures from the tax rules, and reconciled both against the source tables with SQL. Each mismatch went to Jira with the payload and the query attached.</p>
+          <p><b>Result.</b> 35+ payloads reconciled against the rules; 50+ defects logged and triaged with the dev team within the sprint. <span class="mono dim">Programming.com · 2026</span></p>
+        </div>
+      </article>
     </div>
-  </div>
-</section>
 
-<!-- ================= NUMBERS ================= -->
-<section class="sec sec--line" id="numbers">
-  <div class="wrap">
-    <div class="sec__head">
-      <h2 class="h2">Numbers that held up</h2>
-      <span class="mono">From the resume · 2021–2026</span>
-    </div>
-    <div class="grid-num">
-      <article><b data-count="200" data-suffix="+">200+</b><span class="mono">Test cases</span><h3>In one Selenium framework</h3><p>POM design, reusable across teams and web modules with cross-browser coverage.</p></article>
-      <article><b data-count="100" data-suffix="+">100+</b><span class="mono">Endpoints</span><h3>Validated with REST Assured and Postman</h3><p>Request and response integrity, status codes, JSON schema.</p></article>
-      <article><b data-count="80" data-suffix="%">80%</b><span class="mono">Regression</span><h3>Automated across application modules</h3><p>35+ manual hours saved every sprint.</p></article>
-      <article><b data-count="45" data-suffix="%">45%</b><span class="mono">Fewer escapes</span><h3>Production defects after nightly CI</h3><p>Jenkins regression across 3+ environments.</p></article>
-      <article><b data-count="40" data-suffix="%">40%</b><span class="mono">Less flakiness</span><h3>Playwright on 3 browser engines</h3><p>Auto-waiting, dynamic locators, Trace Viewer.</p></article>
-      <article><b data-count="95" data-suffix="%+">95%+</b><span class="mono">Detection</span><h3>Defects caught before production</h3><p>Through the full defect lifecycle in Jira.</p></article>
+    <div class="grid-num grid-num--4 numstrip" id="numbers">
+      <article><b data-count="200" data-suffix="+">200+</b><span class="mono">Test cases</span><h3>In one Selenium framework</h3><p>POM, reusable across teams and modules.</p></article>
+      <article><b data-count="100" data-suffix="+">100+</b><span class="mono">Endpoints</span><h3>REST Assured and Postman</h3><p>Status, payload and schema, cross-checked with SQL.</p></article>
+      <article><b data-count="80" data-suffix="+">80+</b><span class="mono">Mobile scenarios</span><h3>Android and iOS, one codebase</h3><p>Appium on 15+ real devices, wired to Jenkins.</p></article>
+      <article><b data-count="250" data-suffix="+">250+</b><span class="mono">Manual test cases</span><h3>With RTM and SQL checks</h3><p>Functional, integration and system testing in Jira.</p></article>
     </div>
   </div>
 </section>
@@ -302,6 +291,7 @@
     <div class="sec__head">
       <h2 class="h2">Where I have run</h2>
       <span class="mono">Gurugram, India · 5+ years</span>
+      <p class="sec__note">Both titles read Quality Analyst. In both roles the work was the automation: building the frameworks, wiring them into CI and checking the API and database behind the UI, with manual testing where a release needed it.</p>
     </div>
     <ol class="feed feed--xp">
       <li class="feed__row" style="--bar:var(--signal)">
@@ -312,7 +302,7 @@
           <ul class="bullets">
             <li>Automated and maintained 45+ end-to-end UI scripts in Playwright + TypeScript under POM, improving workflow validation coverage by 30% across US tax and municipal revenue applications.</li>
             <li>Ran 100+ smoke and regression tests through Azure DevOps pipelines across 3 browser engines; auto-waiting, dynamic locators and Trace Viewer cut flakiness by 40%.</li>
-            <li>Validated 35+ REST payloads and SQL queries for 100% tax-computation accuracy; logged and triaged 50+ sprint defects in Jira.</li>
+            <li>Reconciled 35+ REST payloads and SQL queries against the tax rules; logged and triaged 50+ sprint defects in Jira.</li>
           </ul>
         </div>
       </li>
@@ -339,19 +329,16 @@
     <div class="split">
       <div>
         <span class="mono">Toolbox</span>
-        <h2 class="h2 h2--two"><span>Seven groups.</span> <span class="dim">Picked per problem.</span></h2>
+        <h2 class="h2 h2--two"><span>Five groups.</span> <span class="dim">Picked per problem.</span></h2>
       </div>
       <p class="split__p">Java stays the primary language in interviews; TypeScript is where the newest framework lives. Everything else is a tool chosen for the job in front of it.</p>
     </div>
-    <div class="tools">
-      <div><span class="mono">Languages</span><ul><li>Java</li><li>TypeScript</li><li>JavaScript</li><li>Groovy</li><li>Python (scripting)</li><li>SQL</li></ul></div>
-      <div><span class="mono">UI automation</span><ul><li>Playwright</li><li>Selenium WebDriver</li><li>TestNG</li><li>Cucumber BDD</li><li>Page Object Model</li><li>Hybrid data-driven</li></ul></div>
-      <div><span class="mono">API &amp; performance</span><ul><li>REST Assured</li><li>Postman</li><li>Karate</li><li>JMeter</li><li>Swagger</li></ul></div>
-      <div><span class="mono">Mobile</span><ul><li>Appium</li><li>Android</li><li>iOS</li><li>Real-device matrix</li></ul></div>
-      <div><span class="mono">CI/CD &amp; DevOps</span><ul><li>Jenkins</li><li>Azure DevOps</li><li>GitLab CI</li><li>Maven</li><li>Git · GitHub</li></ul></div>
-      <div><span class="mono">Test management</span><ul><li>Jira</li><li>TestRail</li><li>Azure Boards</li><li>RTM · STLC</li></ul></div>
-      <div><span class="mono">Methodologies</span><ul><li>Manual · exploratory</li><li>Functional · integration · system</li><li>Regression · smoke · UAT</li><li>SDLC · STLC · defect lifecycle</li></ul></div>
-      <div><span class="mono">AI tools</span><ul><li>GitHub Copilot</li><li>Claude</li><li>Generative AI for test design</li></ul></div>
+    <div class="tools tools--5">
+      <div><span class="mono">Languages</span><ul><li>Java</li><li>TypeScript</li><li>JavaScript</li><li>SQL</li><li>Python (scripting)</li></ul></div>
+      <div><span class="mono">UI &amp; mobile automation</span><ul><li>Playwright</li><li>Selenium WebDriver</li><li>Appium · Android · iOS</li><li>TestNG</li><li>Cucumber BDD</li><li>Page Object Model</li></ul></div>
+      <div><span class="mono">API, data &amp; performance</span><ul><li>REST Assured</li><li>Postman</li><li>Karate</li><li>JMeter</li><li>SQL cross-checks</li></ul></div>
+      <div><span class="mono">CI/CD &amp; tracking</span><ul><li>Jenkins</li><li>Azure DevOps</li><li>GitHub Actions · GitLab CI</li><li>Maven · Git</li><li>Jira · TestRail · Azure Boards</li></ul></div>
+      <div><span class="mono">Practice</span><ul><li>Manual · exploratory</li><li>Regression · smoke · UAT</li><li>SDLC · STLC · defect lifecycle</li><li>Copilot · Claude for test design</li></ul></div>
     </div>
   </div>
 </section>
