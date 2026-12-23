@@ -320,3 +320,11 @@ html[data-theme=dark] .theme-btn__moon{display:block}
 .menu__theme{display:flex;justify-content:space-between;align-items:center;padding:18px 0;font-size:16px;color:var(--ink-2)}
 .menu__theme .theme-btn{width:48px;height:40px}
 @media (max-width:860px){.nav .theme-btn{display:none}}
+
+/* review fixes: resume note, portrait, 404 */
+.hero__note{margin:10px 0 0;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-52)}
+.contact__photo{width:96px;height:96px;border-radius:50%;object-fit:cover;border:1px solid var(--ink);flex:0 0 auto}
+.contact__row{align-items:center}
+.nf{min-height:70vh;display:flex;align-items:center}
+.nf .h1{margin-bottom:18px}
+.nf p{max-width:52ch;margin:0 0 24px}
